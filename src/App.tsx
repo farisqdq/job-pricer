@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Calculator,
   FileText,
@@ -23,6 +23,7 @@ import { PricingAnalysis, JobDetails } from './types';
 import { defaultPriceBook } from './pricebook';
 
 import { CalculatorPopup } from './components/Calculator';
+import { HoldButton, MagneticButton, ProgressButton } from './components/transitions';
 
 export default function App() {
   const [view, setView] = useState<'dashboard' | 'settings'>('dashboard');
@@ -53,6 +54,9 @@ export default function App() {
   
   const [feeAmount, setFeeAmount] = useState<string>('');
   const [feeOpen, setFeeOpen] = useState(false);
+  const feeWrap = useRef<HTMLDivElement>(null);
+  // popover is w-72 (288px) and right-aligned; scale from the trigger's horizontal centre
+  const feeOriginX = 288 - (feeWrap.current?.offsetWidth ?? 0) / 2;
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://job-pricer-sigma.vercel.app';
 
@@ -188,13 +192,13 @@ export default function App() {
                 <AlertCircle className="w-4 h-4" /> {authError}
               </div>
             )}
-            <button
+            <MagneticButton
               type="submit"
               disabled={authLoading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex justify-center items-center h-12"
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg flex justify-center items-center h-12"
             >
               {authLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Enter Portal'}
-            </button>
+            </MagneticButton>
           </form>
         </motion.div>
       </div>
@@ -217,7 +221,7 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <div className="relative">
+            <div className="relative" ref={feeWrap}>
               <button 
                 onClick={() => setFeeOpen(!feeOpen)}
                 className={`flex items-center gap-2 px-4 py-2 ${feeOpen ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} font-bold text-sm rounded-lg transition-colors`}
@@ -226,11 +230,15 @@ export default function App() {
                 <span className="hidden sm:inline">Fee Calc</span>
               </button>
               
+              <AnimatePresence>
               {feeOpen && (
                 <motion.div 
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 z-50 origin-top-right"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  style={{ transformOrigin: `${feeOriginX}px 0px` }}
+                  className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 z-50"
                 >
                   <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-indigo-600"/> 
@@ -264,6 +272,7 @@ export default function App() {
                   )}
                 </motion.div>
               )}
+              </AnimatePresence>
             </div>
             
             <button 
@@ -326,13 +335,13 @@ export default function App() {
                   </div>
                   
                   <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={handleResetSettings}
-                      className="px-4 py-2 text-slate-500 font-bold text-sm hover:text-slate-700 transition-colors"
+                    <HoldButton
+                      onConfirm={handleResetSettings}
+                      fillClassName="bg-red-100"
+                      className="px-4 py-2 rounded-lg text-slate-500 font-bold text-sm hover:text-slate-700 transition-colors"
                     >
-                      Reset to Default
-                    </button>
+                      Hold to Reset
+                    </HoldButton>
                     <button
                       type="button"
                       onClick={handleSaveSettings}
@@ -420,14 +429,14 @@ export default function App() {
                     </div>
                     <div className="text-sm text-slate-600 font-medium">Ready to estimate price from notes.</div>
                   </div>
-                  <button
+                  <ProgressButton
                     type="submit"
-                    disabled={loading || !jobDetails.serviceNotes}
-                    className="bg-slate-900 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-md disabled:opacity-50 flex items-center gap-2"
+                    loading={loading}
+                    disabled={!jobDetails.serviceNotes}
+                    className="bg-slate-900 text-white px-6 rounded-lg font-bold text-sm shadow-md disabled:opacity-50"
                   >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {loading ? 'Analyzing...' : 'Generate Quote'}
-                  </button>
+                    Generate Quote
+                  </ProgressButton>
                 </div>
 
               </form>
