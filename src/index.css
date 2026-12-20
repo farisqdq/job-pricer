@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+/* Design polish pass */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+::selection { background: #4f46e5; color: #fff; }
+:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+button { white-space: nowrap; }
+code, pre, kbd, samp, .font-mono { font-variant-numeric: slashed-zero tabular-nums; }
+blockquote { hanging-punctuation: first; text-indent: -0.45em; }
+.min-h-screen { min-height: 100vh; min-height: 100svh; }

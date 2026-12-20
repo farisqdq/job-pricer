@@ -510,11 +510,11 @@ export default function App() {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-white/10 rounded-2xl p-4">
-                      <div className="text-[10px] font-bold text-indigo-200 uppercase mb-1">Equipment Total</div>
+                      <div className="text-xs font-bold text-indigo-200 uppercase mb-1">Equipment Total</div>
                       <div className="text-lg font-bold">${(analysis.estimatedEquipmentCost + analysis.equipmentMarkup).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                     <div className="bg-white/10 rounded-2xl p-4">
-                      <div className="text-[10px] font-bold text-indigo-200 uppercase mb-1">Labor Total</div>
+                      <div className="text-xs font-bold text-indigo-200 uppercase mb-1">Labor Total</div>
                       <div className="text-lg font-bold">${analysis.laborTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                   </div>
