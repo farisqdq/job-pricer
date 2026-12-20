@@ -23,7 +23,9 @@ import { PricingAnalysis, JobDetails } from './types';
 import { defaultPriceBook } from './pricebook';
 
 import { CalculatorPopup } from './components/Calculator';
-import { HoldButton, MagneticButton, ProgressButton } from './components/transitions';
+import { HoldButton, MagneticButton, ProgressButton, SwapIcon } from './components/transitions';
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function App() {
   const [view, setView] = useState<'dashboard' | 'settings'>('dashboard');
@@ -224,7 +226,7 @@ export default function App() {
             <div className="relative" ref={feeWrap}>
               <button 
                 onClick={() => setFeeOpen(!feeOpen)}
-                className={`flex items-center gap-2 px-4 py-2 ${feeOpen ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} font-bold text-sm rounded-lg transition-colors`}
+                className={`flex items-center gap-2 px-4 py-2 ${feeOpen ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} font-bold text-sm rounded-lg transition-colors min-h-11 active:scale-95`}
               >
                 <DollarSign className="w-4 h-4" />
                 <span className="hidden sm:inline">Fee Calc</span>
@@ -277,14 +279,14 @@ export default function App() {
             
             <button 
               onClick={() => setCalcOpen(!calcOpen)}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-lg transition-colors min-h-11 active:scale-95"
             >
               <Calculator className="w-4 h-4" />
               <span className="hidden sm:inline">Calculator</span>
             </button>
             <button 
               onClick={() => setView(view === 'dashboard' ? 'settings' : 'dashboard')}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-lg transition-colors min-h-11 active:scale-95"
             >
               {view === 'dashboard' ? <Settings className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
               <span className="hidden sm:inline">{view === 'dashboard' ? 'Settings' : 'Back'}</span>
@@ -345,9 +347,9 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleSaveSettings}
-                      className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors flex items-center gap-2"
+                      className={`bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-indigo-700 transition-colors flex items-center gap-2 active:scale-95 ${savedSettings ? 'jp-confirm' : ''}`}
                     >
-                      {savedSettings ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+                      <SwapIcon id={savedSettings ? 'done' : 'save'}>{savedSettings ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}</SwapIcon>
                       {savedSettings ? 'Saved!' : 'Save Settings'}
                     </button>
                   </div>
@@ -487,8 +489,9 @@ export default function App() {
 
             {analysis && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={reducedMotion() ? false : { clipPath: 'inset(0 0 100% 0 round 24px)' }}
+                animate={{ clipPath: 'inset(-48px -48px -48px -48px round 24px)' }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="bg-indigo-600 rounded-3xl p-8 text-white shadow-xl shadow-indigo-200 flex flex-col h-full"
               >
                 <div className="mb-6">

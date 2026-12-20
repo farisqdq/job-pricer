@@ -54,7 +54,7 @@ export function CalculatorPopup({ isOpen, onClose }: CalculatorProps) {
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
               Quick Calc
             </h3>
-            <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+            <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-3 -m-3">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -68,28 +68,28 @@ export function CalculatorPopup({ isOpen, onClose }: CalculatorProps) {
             </div>
 
             <div className="grid grid-cols-4 gap-2">
-              <button onClick={handleClear} className="col-span-2 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 py-3 rounded-xl text-sm font-semibold transition-colors">AC</button>
-              <button onClick={handleDelete} className="bg-slate-800 text-slate-300 hover:bg-slate-700 py-3 rounded-xl flex items-center justify-center transition-colors"><Delete className="w-4 h-4" /></button>
-              <button onClick={() => handleOperator('/')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors">÷</button>
+              <button onClick={handleClear} className="col-span-2 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 py-3 rounded-xl text-sm font-semibold transition-colors active:scale-95">AC</button>
+              <button onClick={handleDelete} className="bg-slate-800 text-slate-300 hover:bg-slate-700 py-3 rounded-xl flex items-center justify-center transition-colors active:scale-95"><Delete className="w-4 h-4" /></button>
+              <button onClick={() => handleOperator('/')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors active:scale-95">÷</button>
               
               {[7, 8, 9].map(n => (
-                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors">{n}</button>
+                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors active:scale-95">{n}</button>
               ))}
-              <button onClick={() => handleOperator('*')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors">×</button>
+              <button onClick={() => handleOperator('*')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors active:scale-95">×</button>
               
               {[4, 5, 6].map(n => (
-                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors">{n}</button>
+                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors active:scale-95">{n}</button>
               ))}
-              <button onClick={() => handleOperator('-')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors">-</button>
+              <button onClick={() => handleOperator('-')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors active:scale-95">-</button>
               
               {[1, 2, 3].map(n => (
-                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors">{n}</button>
+                <button key={n} onClick={() => handleNumber(String(n))} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors active:scale-95">{n}</button>
               ))}
-              <button onClick={() => handleOperator('+')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors">+</button>
+              <button onClick={() => handleOperator('+')} className="bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 py-3 rounded-xl font-semibold transition-colors active:scale-95">+</button>
               
-              <button onClick={() => handleNumber('0')} className="col-span-2 bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors">0</button>
-              <button onClick={() => handleNumber('.')} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors">.</button>
-              <button onClick={handleEqual} className="bg-indigo-600 text-white hover:bg-indigo-500 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-600/20 transition-colors">=</button>
+              <button onClick={() => handleNumber('0')} className="col-span-2 bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors active:scale-95">0</button>
+              <button onClick={() => handleNumber('.')} className="bg-slate-800 text-white hover:bg-slate-700 py-3 rounded-xl font-medium transition-colors active:scale-95">.</button>
+              <button onClick={handleEqual} className="bg-indigo-600 text-white hover:bg-indigo-500 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-600/20 transition-colors active:scale-95">=</button>
             </div>
           </div>
         </motion.div>

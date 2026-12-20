@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,5 +170,27 @@ export function ProgressButton({
         </>
       )}
     </button>
+  );
+}
+
+/** Icon swap: old icon fades out and shrinks with a little blur, new one comes in from 0.8 scale and blur (~200ms). */
+export function SwapIcon({ id, children }: { id: string | number | boolean; children: React.ReactNode }) {
+  const reduce = reducedMotion();
+  const away = { opacity: 0, scale: 0.8, filter: 'blur(4px)' };
+  return (
+    <span className="relative inline-flex items-center justify-center">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={String(id)}
+          className="inline-flex"
+          initial={reduce ? false : away}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          exit={reduce ? { opacity: 0, transition: { duration: 0 } } : away}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {children}
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
