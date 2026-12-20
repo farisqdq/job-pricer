@@ -144,7 +144,7 @@ export function ProgressButton({
       aria-busy={loading}
       className={`relative overflow-hidden flex items-center justify-center ${className}`}
       style={{
-        height: loading ? 6 : 36,
+        height: loading ? 6 : 44,
         padding: loading ? 0 : undefined,
         borderRadius: loading ? 999 : undefined,
         opacity: 1,

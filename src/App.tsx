@@ -53,6 +53,8 @@ export default function App() {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [pwTouched, setPwTouched] = useState(false);
+  const [notesTouched, setNotesTouched] = useState(false);
   
   const [feeAmount, setFeeAmount] = useState<string>('');
   const [feeOpen, setFeeOpen] = useState(false);
@@ -64,6 +66,8 @@ export default function App() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPwTouched(true);
+    if (!passwordInput) return;
     setAuthLoading(true);
     setAuthError(null);
     try {
@@ -119,7 +123,7 @@ export default function App() {
 
   const analyzeNotes = async (e?: React.FormEvent, force: boolean = false) => {
     if (e) e.preventDefault();
-    if (!jobDetails.serviceNotes) return;
+    if (!jobDetails.serviceNotes.trim()) { setNotesTouched(true); return; }
     setLoading(true);
     setError(null);
     setAnalysis(null);
@@ -178,16 +182,27 @@ export default function App() {
           <h1 className="text-2xl font-black text-center mb-2">HVAC Pricing AI</h1>
           <p className="text-slate-500 text-center text-sm mb-8">Please enter the portal password to continue.</p>
           
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4" noValidate>
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Password</label>
-              <input
-                type="password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
-                required
-              />
+              <div className={`fl ${pwTouched && !passwordInput ? 'invalid' : ''}`}>
+                <input
+                  id="portal-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={passwordInput}
+                  onChange={(e) => { setPasswordInput(e.target.value); if (authError) setAuthError(null); }}
+                  onBlur={() => setPwTouched(true)}
+                  placeholder=" "
+                  aria-invalid={pwTouched && !passwordInput}
+                  aria-describedby={pwTouched && !passwordInput ? 'portal-password-err' : undefined}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                  required
+                />
+                <label htmlFor="portal-password">Password</label>
+              </div>
+              {pwTouched && !passwordInput && (
+                <p id="portal-password-err" className="fl-err"><AlertCircle className="w-4 h-4" /> Enter the portal password to continue.</p>
+              )}
             </div>
             {authError && (
               <div className="text-red-500 text-sm font-medium flex items-center gap-2">
@@ -246,19 +261,21 @@ export default function App() {
                     <DollarSign className="w-4 h-4 text-indigo-600"/> 
                     Processing Fee (3.5%)
                   </h3>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Base Amount</label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">$</span>
-                      <input 
-                        type="number"
-                        value={feeAmount}
-                        onChange={(e) => setFeeAmount(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-3 pl-7 pr-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
-                        placeholder="0.00"
-                        autoFocus
-                      />
-                    </div>
+                  <div className="fl has-prefix">
+                    <span className="fl-prefix" aria-hidden="true">$</span>
+                    <input
+                      id="fee-amount"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      value={feeAmount}
+                      onChange={(e) => setFeeAmount(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-3 pr-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                      placeholder=" "
+                      autoFocus
+                    />
+                    <label htmlFor="fee-amount">Base amount</label>
                   </div>
                   {feeAmount && !isNaN(Number(feeAmount)) && (
                     <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
@@ -359,9 +376,9 @@ export default function App() {
           ) : (
             <div className="w-full max-w-7xl grid lg:grid-cols-3 gap-8">
               {/* Left Column: Form */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-2 space-y-6 min-w-0">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-              <form onSubmit={analyzeNotes} className="space-y-6">
+              <form onSubmit={analyzeNotes} className="space-y-6" noValidate>
                 
                 {/* Service Notes Input */}
                 <div className="space-y-4">
@@ -369,47 +386,63 @@ export default function App() {
                     <h2 className="text-xl font-bold">Service Call Estimation</h2>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Technician Notes</label>
-                    <textarea
-                      name="serviceNotes"
-                      value={jobDetails.serviceNotes}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="Paste notes from a technician's service call here... (e.g. 'Found bad compressor on 3-ton unit, need to replace with new Carrier outside unit. Took about 4 hrs labor last time.')"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all h-40 resize-none"
-                    />
+                    <div className={`fl ${notesTouched && !jobDetails.serviceNotes.trim() ? 'invalid' : ''}`}>
+                      <textarea
+                        id="service-notes"
+                        name="serviceNotes"
+                        value={jobDetails.serviceNotes}
+                        onChange={handleInputChange}
+                        onBlur={() => setNotesTouched(true)}
+                        required
+                        placeholder=" "
+                        aria-invalid={notesTouched && !jobDetails.serviceNotes.trim()}
+                        aria-describedby="service-notes-help"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all h-40 resize-none"
+                      />
+                      <label htmlFor="service-notes">Technician notes</label>
+                    </div>
+                    {notesTouched && !jobDetails.serviceNotes.trim() ? (
+                      <p id="service-notes-help" className="fl-err"><AlertCircle className="w-4 h-4" /> Add the technician's notes so there's something to price.</p>
+                    ) : (
+                      <p id="service-notes-help" className="fl-hint">e.g. "Found bad compressor on 3-ton unit, need to replace with new Carrier outside unit. Took about 4 hrs labor last time."</p>
+                    )}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Customer Address (Optional)</label>
-                    <input
-                      type="text"
-                      name="customerAddress"
-                      value={jobDetails.customerAddress}
-                      onChange={handleInputChange}
-                      placeholder="e.g. 123 Main St, Springfield, IL (Used to estimate travel time/trip charge)"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
-                    />
+                    <div className="fl">
+                      <input
+                        id="customer-address"
+                        type="text"
+                        name="customerAddress"
+                        autoComplete="street-address"
+                        value={jobDetails.customerAddress}
+                        onChange={handleInputChange}
+                        placeholder=" "
+                        aria-describedby="customer-address-help"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                      />
+                      <label htmlFor="customer-address">Customer address (optional)</label>
+                    </div>
+                    <p id="customer-address-help" className="fl-hint">Used to estimate travel time and trip charge.</p>
                   </div>
                 </div>
 
                 {/* Market Context */}
                 <div className="space-y-6 pt-4 border-t border-slate-100">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Job Type</label>
+                    <fieldset>
+                      <legend className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Job type</legend>
+                      <div className="seg">
+                        {['Residential', 'Commercial'].map((t) => (
+                          <label key={t}>
+                            <input type="radio" name="jobType" value={t} checked={jobDetails.jobType === t} onChange={handleInputChange} />
+                            {t}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <div className="fl">
                       <select
-                        name="jobType"
-                        value={jobDetails.jobType}
-                        onChange={handleInputChange}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
-                      >
-                        <option value="Residential">Residential</option>
-                        <option value="Commercial">Commercial</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Current Demand</label>
-                      <select
+                        id="market-context"
                         name="marketContext"
                         value={jobDetails.marketContext}
                         onChange={handleInputChange}
@@ -420,11 +453,12 @@ export default function App() {
                         <option value="High Demand / Peak Season">High Demand / Peak Season</option>
                         <option value="Emergency / After Hours">Emergency / After Hours</option>
                       </select>
+                      <label htmlFor="market-context">Current demand</label>
                     </div>
                   </div>
                 </div>
                   
-                <div className="mt-8 p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 flex items-center justify-between">
+                <div className="mt-8 p-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center space-x-4">
                     <div className="bg-white p-2 rounded-lg shadow-sm font-mono text-sm text-slate-600 font-bold flex items-center gap-2">
                       <Calculator className="w-4 h-4" /> AI Estimate
@@ -434,8 +468,7 @@ export default function App() {
                   <ProgressButton
                     type="submit"
                     loading={loading}
-                    disabled={!jobDetails.serviceNotes}
-                    className="bg-slate-900 text-white px-6 rounded-lg font-bold text-sm shadow-md disabled:opacity-50"
+                    className="bg-slate-900 text-white px-6 rounded-lg font-bold text-sm shadow-md disabled:opacity-50 w-full sm:w-auto"
                   >
                     Generate Quote
                   </ProgressButton>
