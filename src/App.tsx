@@ -179,8 +179,7 @@ export default function App() {
               <Calculator className="w-8 h-8" />
             </div>
           </div>
-          <h1 className="text-2xl font-black text-center mb-2">HVAC Pricing AI</h1>
-          <p className="text-slate-500 text-center text-sm mb-8">Please enter the portal password to continue.</p>
+          <h1 className="text-2xl font-black text-center mb-8">HVAC Pricing AI</h1>
           
           <form onSubmit={handleLogin} className="space-y-4" noValidate>
             <div>
@@ -205,7 +204,7 @@ export default function App() {
               )}
             </div>
             {authError && (
-              <div className="text-red-500 text-sm font-medium flex items-center gap-2">
+              <div role="alert" className="text-red-500 text-sm font-medium flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" /> {authError}
               </div>
             )}
@@ -214,7 +213,7 @@ export default function App() {
               disabled={authLoading}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg flex justify-center items-center h-12"
             >
-              {authLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Enter Portal'}
+              {authLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Enter'}
             </MagneticButton>
           </form>
         </motion.div>
